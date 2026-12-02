@@ -5,8 +5,8 @@ import { runChat } from "@/lib/chat/engine";
 import { getChatModel } from "@/lib/chat/model";
 import { LedgerError } from "@/lib/ledger";
 
-// Allow time for a retry if Groq's free-plan rate limit is hit.
-export const maxDuration = 120;
+// 60s is the most every Vercel plan allows; Groq normally replies in 1–6s.
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const user = await getUser();

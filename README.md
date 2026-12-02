@@ -48,15 +48,24 @@ npm run dev
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repo and import it in Vercel.
-2. **Database:** Vercel project → Storage → Create → **Neon** → connect to the project. This adds
-   `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-3. **Environment variables** (Settings → Environment Variables):
-   - `AUTH_SECRET`: run `npx auth secret` and paste the value
-   - `GROQ_API_KEY`: your Groq key from https://console.groq.com/keys
-   - `GROQ_MODEL`: optional, defaults to `openai/gpt-oss-120b`
-   - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`: optional, see below
-4. Deploy. The build runs `prisma migrate deploy`, so the tables are created automatically.
+Vercel detects Next.js and installs with **bun** (from `bun.lock`). The build command in
+`package.json` generates the Prisma client and runs `prisma migrate deploy`, so the database
+tables are created automatically on the first deploy.
+
+1. Vercel → **Add New → Project** → import `personal-expense-tracker` from GitHub. Keep the default
+   settings (framework: Next.js) and **don't deploy yet** if it asks — add the database first.
+2. **Database (recommended: Neon, free):** project → **Storage → Create Database → Neon** →
+   connect it to this project for all environments. This adds `DATABASE_URL` and
+   `DATABASE_URL_UNPOOLED` automatically — you don't copy any keys by hand.
+   *Supabase also works:* connecting it adds `POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING`,
+   which the app also understands.
+3. **Settings → Environment Variables** (Production, Preview and Development):
+   - `AUTH_SECRET` — run `npx auth secret` (or any long random string) and paste it
+   - `GROQ_API_KEY` — your key from https://console.groq.com/keys (starts with `gsk_`)
+   - `GROQ_MODEL` — optional, defaults to `openai/gpt-oss-120b`
+   - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — optional, see below
+4. **Deploy** (or Deployments → Redeploy if it already ran). Open the URL and create your account —
+   the online database starts empty; local test data is not copied.
 
 ### Google login (optional)
 

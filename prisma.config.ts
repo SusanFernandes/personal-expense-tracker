@@ -9,8 +9,14 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
   datasource: {
-    // Migrations need a direct (non-pooled) connection. Neon on Vercel provides
-    // DATABASE_URL_UNPOOLED; locally DATABASE_URL is enough.
-    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "",
+    // Migrations need a direct (non-pooled) connection.
+    // Neon on Vercel: DATABASE_URL_UNPOOLED. Supabase on Vercel: POSTGRES_URL_NON_POOLING.
+    // Locally DATABASE_URL is enough.
+    url:
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_PRISMA_URL ||
+      "",
   },
 });

@@ -54,5 +54,11 @@
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
     "prisma@7.10.1": true
-  }
+  },
+  "trustedDependencies": [
+    "@prisma/engines",
+    "prisma",
+    "esbuild"
+  ],
+  "packageManager": "bun@1.2.17"
 }
