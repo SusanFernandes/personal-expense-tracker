@@ -10,7 +10,11 @@ function createClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Add it to .env.local (local) or Vercel env vars.");
   }
-  const adapter = new PrismaPg({ connectionString });
+  // Neon/Supabase URLs say sslmode=require; pg treats that as verify-full but logs a
+  // warning on every connection. Spelling it out keeps the same security, minus the noise.
+  const adapter = new PrismaPg({
+    connectionString: connectionString.replace(/sslmode=(require|prefer|verify-ca)\b/, "sslmode=verify-full"),
+  });
   return new PrismaClient({ adapter });
 }
 
