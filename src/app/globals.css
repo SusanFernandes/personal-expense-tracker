@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/*
+ * Kharcha palette — warm cream, ink black and calm muted tones.
+ *   good  = sage green   (paid / received / money left)
+ *   warn  = dusty clay   (unpaid / still to pay)
+ *   info  = dusty blue   (expected income, forecast)
+ *   bad   = brick red    (negative balance, shortfall, delete)
+ */
+:root {
+  --bg: #f4efe6;
+  --card: #fffcf6;
+  --card-2: #f0eadf;
+  --fg: #1f1e1b;
+  --muted: #8b8476;
+  --border: #e7e0d3;
+  --accent: #1f1e1b;
+  --accent-fg: #fbf8f2;
+  --accent-soft: #ebe5d9;
+  --ink: #1f1e1b;
+  --ink-fg: #f6f1e7;
+  --ink-muted: #a8a194;
+  --good: #4f7a5b;
+  --good-soft: #e3ebdf;
+  --bad: #a8463f;
+  --bad-soft: #f4e2de;
+  --warn: #a8665c;
+  --warn-soft: #f5e6e1;
+  --info: #557089;
+  --info-soft: #e2e9ef;
+  --shadow: 0 1px 2px rgb(60 50 30 / 0.04), 0 8px 24px -12px rgb(60 50 30 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141311;
+    --card: #1c1b18;
+    --card-2: #262420;
+    --fg: #efeae0;
+    --muted: #9a9385;
+    --border: #2f2c27;
+    --accent: #efeae0;
+    --accent-fg: #141311;
+    --accent-soft: #2a2824;
+    --ink: #2a2824;
+    --ink-fg: #f6f1e7;
+    --ink-muted: #a8a194;
+    --good: #93b99b;
+    --good-soft: #223026;
+    --bad: #e2918a;
+    --bad-soft: #3a2220;
+    --warn: #d8a39b;
+    --warn-soft: #36261f;
+    --info: #9db4cb;
+    --info-soft: #1f2a34;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-ink-muted: var(--ink-muted);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--good-soft);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-accent-fg hover:opacity-90;
+}
+@utility btn-ghost {
+  @apply btn text-fg hover:bg-card-2;
+}
+@utility btn-outline {
+  @apply btn border border-border bg-card text-fg hover:bg-card-2;
+}
+@utility icon-btn {
+  @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-fg transition hover:bg-card-2 cursor-pointer;
+}
+@utility card {
+  @apply rounded-[28px] border border-border/70 bg-card;
+  box-shadow: var(--shadow);
+}
+@utility input {
+  @apply w-full rounded-full border border-border bg-card px-4 py-2 text-sm text-fg outline-none placeholder:text-muted focus:border-fg/40 focus:ring-4 focus:ring-fg/5;
+}
+@utility label {
+  @apply mb-1.5 block px-1 text-xs font-medium text-muted;
+}
+@utility eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-muted;
+}

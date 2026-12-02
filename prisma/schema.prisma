@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Auth.js tables ----------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  username      String?   @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  /// Safety buffer (₹) added on top of what you still need to pay
+  buffer        Int       @default(5000)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts     Account[]
+  sessions     Session[]
+  transactions Transaction[]
+  recurring    RecurringItem[]
+  threads      ChatThread[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ---------- Money ----------
+
+enum Kind {
+  INCOME
+  EXPENSE
+}
+
+/// INCOME:  RECEIVED (in hand) | EXPECTED (counted) | OPTIONAL (not counted)
+/// EXPENSE: PAID | UNPAID | OPTIONAL (wishlist, not counted)
+enum Status {
+  PAID
+  UNPAID
+  RECEIVED
+  EXPECTED
+  OPTIONAL
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  /// Month in YYYY-MM format
+  month       String
+  kind        Kind
+  label       String
+  /// Whole rupees
+  amount      Int
+  status      Status
+  category    String?
+  note        String?
+  recurringId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recurring RecurringItem? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+
+  @@index([userId, month])
+}
+
+/// Things that repeat every month (rent, SIP, salary...). Used to forecast future months.
+model RecurringItem {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      Kind     @default(EXPENSE)
+  label     String
+  amount    Int
+  category  String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+// ---------- Chat history ----------
+
+model ChatThread {
+  id        String        @id @default(cuid())
+  userId    String
+  title     String        @default("New chat")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  role      String
+  content   String
+  /// List of changes made by this message (for change cards + undo)
+  changes   Json?
+  undone    Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
